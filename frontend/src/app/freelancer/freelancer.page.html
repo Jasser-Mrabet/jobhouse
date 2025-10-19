@@ -1,0 +1,212 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Freelancer Dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshJobs()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="viewProfile()">
+        <ion-icon slot="icon-only" name="person-circle"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Welcome Section -->
+  <div class="welcome-section ion-margin-bottom">
+    <ion-card class="welcome-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="rocket" color="primary"></ion-icon>
+          Welcome to Your Dashboard!
+        </ion-card-title>
+        <ion-card-subtitle>
+          Find your next great opportunity from available jobs
+        </ion-card-subtitle>
+      </ion-card-header>
+    </ion-card>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="stats-section ion-margin-bottom">
+    <ion-row>
+      <ion-col size="6" size-md="3">
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <div class="stat-number">{{ stats?.totalJobs || 0 }}</div>
+            <div class="stat-label">Available Jobs</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6" size-md="3">
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <div class="stat-number">{{ stats?.applicationsSent || 0 }}</div>
+            <div class="stat-label">Applications Sent</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6" size-md="3">
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <div class="stat-number">{{ stats?.activeProposals || 0 }}</div>
+            <div class="stat-label">Active Proposals</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="6" size-md="3">
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <div class="stat-number">{{ stats?.jobsWon || 0 }}</div>
+            <div class="stat-label">Jobs Won</div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </div>
+
+  <!-- Search and Filter -->
+  <ion-card class="search-card ion-margin-bottom">
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-searchbar 
+              placeholder="Search jobs by title, skills..."
+              [(ngModel)]="searchTerm"
+              (ionInput)="filterJobs()"
+              animated>
+            </ion-searchbar>
+          </ion-col>
+          <ion-col size="12" size-md="3">
+            <ion-select 
+              placeholder="Category" 
+              [(ngModel)]="selectedCategory"
+              (ionChange)="filterJobs()">
+              <ion-select-option value="">All Categories</ion-select-option>
+              <ion-select-option value="web-development">Web Development</ion-select-option>
+              <ion-select-option value="mobile-development">Mobile Development</ion-select-option>
+              <ion-select-option value="design">Design</ion-select-option>
+              <ion-select-option value="writing">Writing</ion-select-option>
+              <ion-select-option value="marketing">Marketing</ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="3">
+            <ion-select 
+              placeholder="Budget Range" 
+              [(ngModel)]="selectedBudget"
+              (ionChange)="filterJobs()">
+              <ion-select-option value="">Any Budget</ion-select-option>
+              <ion-select-option value="0-100">$0 - $100</ion-select-option>
+              <ion-select-option value="100-500">$100 - $500</ion-select-option>
+              <ion-select-option value="500-1000">$500 - $1,000</ion-select-option>
+              <ion-select-option value="1000+">$1,000+</ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Jobs List -->
+  <div class="jobs-section">
+    <ion-card-header>
+      <ion-card-title>Available Jobs</ion-card-title>
+      <ion-card-subtitle>Browse and apply to jobs that match your skills</ion-card-subtitle>
+    </ion-card-header>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="ion-text-center ion-padding">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading jobs...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && filteredJobs.length === 0" class="ion-text-center ion-padding">
+      <ion-icon name="briefcase-outline" size="large" color="medium"></ion-icon>
+      <h3>No jobs found</h3>
+      <p>Try adjusting your search criteria or check back later for new opportunities.</p>
+    </div>
+
+    <!-- Jobs List -->
+    <ion-list *ngIf="!isLoading && filteredJobs.length > 0">
+      <ion-item-sliding *ngFor="let job of filteredJobs">
+        <ion-item [class.applied]="hasApplied(job.id)" class="job-item">
+          <ion-label class="ion-text-wrap">
+            <h2>{{ job.title }}</h2>
+            <p class="company">{{ job.company }}</p>
+            <p class="description">{{ job.description }}</p>
+            
+            <div class="job-meta">
+              <ion-badge [color]="getCategoryColor(job.category)" class="category-badge">
+                {{ job.category }}
+              </ion-badge>
+              <ion-badge color="success" class="budget-badge">
+                ${{ job.budget }}
+              </ion-badge>
+              <ion-badge color="medium" class="duration-badge">
+                {{ job.duration }}
+              </ion-badge>
+            </div>
+
+            <div class="skills">
+              <ion-chip *ngFor="let skill of job.skills" color="primary" outline>
+                <ion-label>{{ skill }}</ion-label>
+              </ion-chip>
+            </div>
+
+            <div class="job-footer">
+              <span class="posted-date">
+                <ion-icon name="time-outline"></ion-icon>
+                Posted {{ job.postedDate | date:'mediumDate' }}
+              </span>
+              <span class="proposals" *ngIf="job.proposals > 0">
+                <ion-icon name="people-outline"></ion-icon>
+                {{ job.proposals }} proposals
+              </span>
+            </div>
+          </ion-label>
+
+          <ion-button 
+            slot="end" 
+            [color]="hasApplied(job.id) ? 'success' : 'primary'" 
+            [fill]="hasApplied(job.id) ? 'outline' : 'solid'"
+            (click)="hasApplied(job.id) ? viewProposal(job.id) : openProposalModal(job)"
+            [disabled]="isSubmittingProposal">
+            <ion-icon 
+              [name]="hasApplied(job.id) ? 'checkmark-done' : 'paper-plane'" 
+              slot="start">
+            </ion-icon>
+            {{ hasApplied(job.id) ? 'Applied' : 'Apply' }}
+          </ion-button>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="primary" (click)="viewJobDetails(job)">
+            <ion-icon slot="icon-only" name="eye"></ion-icon>
+            View
+          </ion-item-option>
+          <ion-item-option color="favorite" (click)="toggleFavorite(job)">
+            <ion-icon 
+              [name]="isFavorite(job.id) ? 'heart' : 'heart-outline'" 
+              slot="icon-only">
+            </ion-icon>
+            {{ isFavorite(job.id) ? 'Unsave' : 'Save' }}
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+  </div>
+
+  <!-- Load More Button -->
+  <div *ngIf="!isLoading && filteredJobs.length > 0" class="ion-text-center ion-margin-top">
+    <ion-button 
+      fill="outline" 
+      (click)="loadMoreJobs()" 
+      [disabled]="!hasMoreJobs">
+      <ion-icon name="add" slot="start"></ion-icon>
+      Load More Jobs
+    </ion-button>
+  </div>
+</ion-content>

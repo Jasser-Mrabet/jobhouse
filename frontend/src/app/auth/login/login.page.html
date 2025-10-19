@@ -1,0 +1,90 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="transparent">
+    <ion-title class="ion-text-center app-title">JobHouse</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding gradient-bg">
+  <div class="login-container">
+    <div class="hero-section ion-text-center ion-margin-bottom">
+      <div class="hero-icon">
+        <ion-icon name="rocket" class="rocket-icon"></ion-icon>
+      </div>
+      <h1 class="hero-title">Welcome Back</h1>
+      <p class="hero-subtitle">Sign in to continue your journey</p>
+    </div>
+
+    <ion-card class="auth-card">
+      <ion-card-content>
+        <form (ngSubmit)="login()" #loginForm="ngForm">
+          
+          <ion-item lines="none" >
+            <ion-icon name="mail-outline" slot="start" class="input-icon"></ion-icon>
+            <ion-input
+              type="email"
+              [(ngModel)]="loginData.email"
+              name="email"
+              required
+              placeholder="Enter your email"
+              class="custom-input-field">
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" >
+            <ion-icon name="lock-closed-outline" slot="start" class="input-icon"></ion-icon>
+            <ion-input
+              type="password"
+              [(ngModel)]="loginData.password"
+              name="password"
+              required
+              placeholder="Enter your password"
+              class="custom-input-field">
+            </ion-input>
+          </ion-item>
+
+          <div class="forgot-password ion-text-end ion-margin-bottom">
+            <ion-button fill="clear" size="small" class="forgot-btn">
+              Forgot Password?
+            </ion-button>
+          </div>
+
+          <div class="message-container ion-margin-vertical" *ngIf="errorMessage">
+            <ion-text color="danger" class="message error-message">
+              <ion-icon name="warning-outline"></ion-icon>
+              <span>{{ errorMessage }}</span>
+            </ion-text>
+          </div>
+
+          <ion-button expand="block" type="submit" class="submit-btn" [disabled]="isLoading">
+            <ion-spinner name="crescent" *ngIf="isLoading" class="btn-spinner"></ion-spinner>
+            <span *ngIf="!isLoading" class="btn-text">Sign In</span>
+          </ion-button>
+
+          <div class="divider-section ion-margin-vertical">
+            <div class="divider-line"></div>
+            <span class="divider-text">or continue with</span>
+            <div class="divider-line"></div>
+          </div>
+
+          <div class="social-buttons">
+            <ion-button fill="outline" class="social-btn google-btn">
+              <ion-icon name="logo-google" slot="start"></ion-icon>
+              Google
+            </ion-button>
+            <ion-button fill="outline" class="social-btn github-btn">
+              <ion-icon name="logo-github" slot="start"></ion-icon>
+              GitHub
+            </ion-button>
+          </div>
+
+          <div class="auth-redirect ion-text-center ion-padding-top">
+            <ion-text class="redirect-text">Don't have an account?</ion-text>
+            <ion-button fill="clear" class="redirect-btn" (click)="goToSignup()">
+              Sign Up
+            </ion-button>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

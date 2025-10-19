@@ -1,0 +1,244 @@
+/* Signup Page Styles */
+.gradient-bg {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signup-container {
+  width: 100%;
+  max-width: 450px;
+  margin: auto;
+  padding: 16px;
+}
+
+.logo-section {
+  margin-bottom: 32px;
+}
+
+.logo-circle {
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.logo-icon {
+  font-size: 36px;
+  color: white;
+}
+
+.welcome-text {
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  font-size: 16px;
+}
+
+.auth-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.custom-input {
+  --background: #f8f9fa;
+  --border-radius: 16px;
+  --inner-padding-end: 0;
+  --padding-start: 16px;
+  --color: #2d3748;
+  --placeholder-color: #a0aec0;
+  --placeholder-opacity: 1;
+  border: 2px solid #e2e8f0;
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+}
+
+.custom-input:focus-within {
+  --background: #ffffff;
+  border: 2px solid #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  transform: translateY(-2px);
+}
+
+.input-icon {
+  color: #667eea;
+  margin-right: 12px;
+  font-size: 20px;
+}
+
+.custom-input-field {
+  --color: #2d3748 !important;
+  --placeholder-color: #a0aec0 !important;
+  --placeholder-opacity: 1 !important;
+  color: #2d3748;
+}
+
+.custom-input-field::part(native) {
+  padding-left: 0;
+  --padding-start: 0;
+  color: #2d3748 !important;
+}
+
+ion-input {
+  --color: #2d3748;
+  color: #2d3748;
+}
+
+ion-input input {
+  color: #2d3748 !important;
+}
+
+.section-label {
+  color: #2d3748;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.custom-segment {
+  --background: #f8f9fa;
+  border-radius: 16px;
+  padding: 4px;
+  border: 2px solid #e2e8f0;
+}
+
+.segment-btn {
+  --color: #718096;
+  --color-checked: #ffffff;
+  --indicator-color: transparent;
+  --background-checked: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  min-height: 48px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.segment-btn::part(indicator-background) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+}
+
+.segment-btn ion-label {
+  font-weight: 500;
+}
+
+.segment-icon {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.message-container {
+  margin: 20px 0;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.error-message {
+  background: rgba(245, 101, 101, 0.1);
+  border: 1px solid rgba(245, 101, 101, 0.2);
+}
+
+.success-message {
+  background: rgba(72, 187, 120, 0.1);
+  border: 1px solid rgba(72, 187, 120, 0.2);
+}
+
+.message ion-icon {
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+.terms-section {
+  text-align: center;
+}
+
+.terms-text {
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.terms-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --background-activated: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+  --background-hover: linear-gradient(135deg, #6d83ed 0%, #7f55b0 100%);
+  --border-radius: 16px;
+  --box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  height: 56px;
+  font-weight: 600;
+  font-size: 16px;
+  margin-top: 8px;
+  transition: all 0.3s ease;
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+}
+
+.btn-spinner {
+  color: white;
+}
+
+.btn-text {
+  letter-spacing: 0.5px;
+}
+
+.auth-redirect {
+  margin-top: 24px;
+}
+
+.redirect-text {
+  color: #718096;
+  font-size: 14px;
+}
+
+.redirect-btn {
+  --color: #667eea;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.back-button {
+  --color: white;
+}
