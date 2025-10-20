@@ -34,7 +34,7 @@
       <ion-col size="6" size-md="3">
         <ion-card class="stat-card">
           <ion-card-content>
-            <div class="stat-number">{{ stats?.totalJobs || 0 }}</div>
+            <div class="stat-number">{{ stats.totalJobs || 0 }}</div>
             <div class="stat-label">Available Jobs</div>
           </ion-card-content>
         </ion-card>
@@ -42,7 +42,7 @@
       <ion-col size="6" size-md="3">
         <ion-card class="stat-card">
           <ion-card-content>
-            <div class="stat-number">{{ stats?.applicationsSent || 0 }}</div>
+            <div class="stat-number">{{ stats.applicationsSent || 0 }}</div>
             <div class="stat-label">Applications Sent</div>
           </ion-card-content>
         </ion-card>
@@ -50,7 +50,7 @@
       <ion-col size="6" size-md="3">
         <ion-card class="stat-card">
           <ion-card-content>
-            <div class="stat-number">{{ stats?.activeProposals || 0 }}</div>
+            <div class="stat-number">{{ stats.activeProposals || 0 }}</div>
             <div class="stat-label">Active Proposals</div>
           </ion-card-content>
         </ion-card>
@@ -58,7 +58,7 @@
       <ion-col size="6" size-md="3">
         <ion-card class="stat-card">
           <ion-card-content>
-            <div class="stat-number">{{ stats?.jobsWon || 0 }}</div>
+            <div class="stat-number">{{ stats.jobsWon || 0 }}</div>
             <div class="stat-label">Jobs Won</div>
           </ion-card-content>
         </ion-card>
@@ -108,6 +108,43 @@
       </ion-grid>
     </ion-card-content>
   </ion-card>
+
+  <!-- Freelancers Section -->
+  <div *ngIf="freelancers.length > 0" class="freelancers-section ion-margin-bottom">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="people-outline"></ion-icon>
+          Top Freelancers
+        </ion-card-title>
+        <ion-card-subtitle>Connect with skilled professionals</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6" size-md="3" *ngFor="let freelancer of freelancers">
+              <ion-card class="freelancer-card">
+                <ion-card-content>
+                  <div class="freelancer-avatar">
+                    <ion-icon name="person-circle" size="large"></ion-icon>
+                  </div>
+                  <h3>{{ freelancer.display_name }}</h3>
+                  <p>{{ freelancer.country }}</p>
+                  <ion-badge color="primary">{{ freelancer.reputation }}★</ion-badge>
+                  <ion-button 
+                    size="small" 
+                    fill="outline" 
+                    (click)="viewFreelancer(freelancer)">
+                    View Profile
+                  </ion-button>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </div>
 
   <!-- Jobs List -->
   <div class="jobs-section">
@@ -168,18 +205,29 @@
             </div>
           </ion-label>
 
-          <ion-button 
-            slot="end" 
-            [color]="hasApplied(job.id) ? 'success' : 'primary'" 
-            [fill]="hasApplied(job.id) ? 'outline' : 'solid'"
-            (click)="hasApplied(job.id) ? viewProposal(job.id) : openProposalModal(job)"
-            [disabled]="isSubmittingProposal">
-            <ion-icon 
-              [name]="hasApplied(job.id) ? 'checkmark-done' : 'paper-plane'" 
-              slot="start">
-            </ion-icon>
-            {{ hasApplied(job.id) ? 'Applied' : 'Apply' }}
-          </ion-button>
+          <div slot="end" class="job-actions">
+            <ion-button 
+              [color]="hasApplied(job.id) ? 'success' : 'primary'" 
+              [fill]="hasApplied(job.id) ? 'outline' : 'solid'"
+              (click)="hasApplied(job.id) ? viewProposal(job.id) : openProposalModal(job)"
+              [disabled]="isSubmittingProposal"
+              class="action-button">
+              <ion-icon 
+                [name]="hasApplied(job.id) ? 'checkmark-done' : 'paper-plane'" 
+                slot="start">
+              </ion-icon>
+              {{ hasApplied(job.id) ? 'Applied' : 'Apply' }}
+            </ion-button>
+            
+            <ion-button 
+              color="secondary" 
+              fill="outline"
+              (click)="viewJobDetails(job); $event.stopPropagation()"
+              class="action-button">
+              <ion-icon name="eye" slot="start"></ion-icon>
+              View Job
+            </ion-button>
+          </div>
         </ion-item>
 
         <ion-item-options side="end">
@@ -204,9 +252,17 @@
     <ion-button 
       fill="outline" 
       (click)="loadMoreJobs()" 
-      [disabled]="!hasMoreJobs">
-      <ion-icon name="add" slot="start"></ion-icon>
-      Load More Jobs
+      [disabled]="!hasMoreJobs || isLoadingMore">
+      <ion-spinner *ngIf="isLoadingMore" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!isLoadingMore" name="add" slot="start"></ion-icon>
+      {{ isLoadingMore ? 'Loading...' : 'Load More Jobs' }}
     </ion-button>
+    
+    <!-- Show total jobs loaded -->
+    <div *ngIf="totalJobsLoaded > 0" class="ion-margin-top">
+      <div class="ion-text-center ion-color-medium">
+        <small>Total jobs loaded: {{ totalJobsLoaded }}</small>
+      </div>
+    </div>
   </div>
 </ion-content>

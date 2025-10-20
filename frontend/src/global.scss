@@ -43,6 +43,24 @@
 :root {
   --ion-background-color: #f8f9fa;
   --ion-font-family: 'Roboto', sans-serif;
+  
+  /* Consistent Theme Colors */
+  --theme-primary: #3b82f6;
+  --theme-primary-rgb: 59, 130, 246;
+  --theme-secondary: #64748b;
+  --theme-success: #10b981;
+  --theme-warning: #f59e0b;
+  --theme-danger: #ef4444;
+  
+  /* Background Colors */
+  --theme-bg-primary: #ffffff;
+  --theme-bg-secondary: #f8fafc;
+  --theme-bg-dark: #1e293b;
+  
+  /* Text Colors */
+  --theme-text-primary: #1e293b;
+  --theme-text-secondary: #64748b;
+  --theme-text-light: #94a3b8;
 }
 
 ion-card {
@@ -50,8 +68,10 @@ ion-card {
 }
 
 ion-toolbar {
-  --background: var(--ion-color-primary);
+  --background: var(--theme-primary);
   --color: #ffffff;
+  --border-width: 0;
+  --border-style: none;
 }
 
 ion-header ion-toolbar:first-of-type {
@@ -59,11 +79,11 @@ ion-header ion-toolbar:first-of-type {
 }
 
 ion-segment {
-  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  --background: rgba(var(--theme-primary-rgb), 0.1);
 }
 
 ion-segment-button {
-  --background-checked: var(--ion-color-primary);
+  --background-checked: var(--theme-primary);
   --color-checked: #ffffff;
   --indicator-color: transparent;
 }
@@ -112,4 +132,208 @@ input {
 
 textarea {
   color: #2d3748 !important;
+}
+
+/* Job Actions Styling */
+.job-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.action-button {
+  min-width: 120px;
+  font-size: 0.875rem;
+  --border-radius: 6px;
+}
+
+/* Consistent Card Styling */
+ion-card {
+  --background: var(--theme-bg-primary);
+  --color: var(--theme-text-primary);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  margin: 8px 0;
+}
+
+/* Consistent Header Styling */
+ion-header {
+  ion-toolbar {
+    --background: var(--theme-primary);
+    --color: #ffffff;
+    --border-width: 0;
+    --border-style: none;
+  }
+  
+  ion-title {
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+}
+
+/* Consistent Content Styling */
+ion-content {
+  --background: var(--theme-bg-secondary);
+}
+
+/* Job Item Styling */
+.job-item {
+  --background: var(--theme-bg-primary);
+  --color: var(--theme-text-primary);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.job-item h2 {
+  color: var(--theme-text-primary);
+  font-weight: 600;
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+
+.job-item .company {
+  color: var(--theme-text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+}
+
+.job-item .description {
+  color: var(--theme-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.job-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--theme-text-light);
+}
+
+.job-footer ion-icon {
+  margin-right: 4px;
+}
+
+/* Badge Styling */
+ion-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.category-badge {
+  --background: var(--theme-primary);
+  --color: #ffffff;
+}
+
+.budget-badge {
+  --background: var(--theme-success);
+  --color: #ffffff;
+}
+
+.duration-badge {
+  --background: var(--theme-secondary);
+  --color: #ffffff;
+}
+
+/* Form Styling Consistency */
+ion-item {
+  --background: var(--theme-bg-primary);
+  --color: var(--theme-text-primary);
+  --border-color: #e2e8f0;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+ion-item.item-has-focus {
+  --border-color: var(--theme-primary);
+  --border-width: 2px;
+}
+
+/* Button Consistency */
+ion-button {
+  --border-radius: 8px;
+  font-weight: 500;
+  text-transform: none;
+}
+
+/* Search and Filter Cards */
+.search-card {
+  --background: var(--theme-bg-primary);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Stats Cards */
+.stat-card {
+  --background: var(--theme-bg-primary);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--theme-primary);
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+}
+
+/* Freelancer Cards */
+.freelancer-card {
+  --background: var(--theme-bg-primary);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  text-align: center;
+  margin: 8px 0;
+}
+
+.freelancer-avatar {
+  margin-bottom: 12px;
+}
+
+.freelancer-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--theme-text-primary);
+  margin-bottom: 4px;
+}
+
+.freelancer-card p {
+  font-size: 0.875rem;
+  color: var(--theme-text-secondary);
+  margin-bottom: 8px;
+}
+
+.freelancer-card ion-badge {
+  margin-bottom: 12px;
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
 }

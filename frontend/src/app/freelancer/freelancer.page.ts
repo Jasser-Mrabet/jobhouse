@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonRow, IonCol, IonSearchbar, IonSelect, IonSelectOption, IonList, IonItem, IonLabel, IonButton, IonIcon, IonBadge, IonChip, IonSpinner, IonItemSliding, IonItemOptions, IonItemOption, IonButtons, LoadingController, ToastController, ModalController, IonGrid } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonTitle, IonToolbar, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonRow, IonCol, IonSearchbar, IonSelect, IonSelectOption, IonList, IonItem, IonLabel, IonButton, IonIcon, IonBadge, IonChip, IonSpinner, IonItemSliding, IonItemOptions, IonItemOption, IonButtons, LoadingController, ToastController, ModalController, IonGrid, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+import { JobsService, JobItem, FreelancerUser } from '../services/jobs.service';
+import { CombinedJobsService } from '../services/combined-jobs.service';
 import { 
   rocket, 
   personCircle, 
@@ -34,6 +36,7 @@ export interface Job {
   postedDate: string;
   proposals: number;
   status: 'open' | 'closed' | 'in-progress';
+  freelancerUrl?: string;
 }
 
 export interface FreelancerStats {
@@ -77,7 +80,8 @@ export class FreelancerPage implements OnInit {
       duration: '2 months',
       postedDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
       proposals: 8,
-      status: 'open'
+      status: 'open',
+      freelancerUrl: 'https://www.freelancer.com/projects/mobile-development/react-native-developer-needed'
     },
     {
       id: '2',
@@ -90,7 +94,8 @@ export class FreelancerPage implements OnInit {
       duration: '3 weeks',
       postedDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
       proposals: 12,
-      status: 'open'
+      status: 'open',
+      freelancerUrl: 'https://www.freelancer.com/projects/design/ui-ux-designer-ecommerce-platform'
     },
     {
       id: '3',
@@ -103,7 +108,8 @@ export class FreelancerPage implements OnInit {
       duration: '3 months',
       postedDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
       proposals: 15,
-      status: 'open'
+      status: 'open',
+      freelancerUrl: 'https://www.freelancer.com/projects/web-development/full-stack-developer-nodejs-react'
     },
     {
       id: '4',
@@ -116,7 +122,8 @@ export class FreelancerPage implements OnInit {
       duration: '1 month',
       postedDate: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
       proposals: 5,
-      status: 'open'
+      status: 'open',
+      freelancerUrl: 'https://www.freelancer.com/projects/writing/content-writer-tech-blog'
     }
   ];
   
@@ -130,11 +137,14 @@ export class FreelancerPage implements OnInit {
   // Pagination
   currentPage = 1;
   itemsPerPage = 10;
-  hasMoreJobs = false; // No more jobs with mock data
+  hasMoreJobs = true; // Enable loading more jobs from API
+  totalJobsLoaded = 0;
+  isLoadingMore = false;
   
   // User data
   appliedJobs: string[] = ['1']; // User has applied to job 1
   favoriteJobs: string[] = ['2']; // User has favorited job 2
+  freelancers: FreelancerUser[] = [];
   stats: FreelancerStats = {
     totalJobs: 4,
     applicationsSent: 1,
@@ -145,7 +155,9 @@ export class FreelancerPage implements OnInit {
   constructor(
     private loadingController: LoadingController,
     private toastController: ToastController,
-    private modalController: ModalController
+    private modalController: ModalController,
+    private jobsService: JobsService,
+    private combinedJobsService: CombinedJobsService
   ) {
     addIcons({ 
       rocket, personCircle, refresh, briefcaseOutline, timeOutline, 
@@ -164,15 +176,49 @@ export class FreelancerPage implements OnInit {
     await loading.present();
 
     try {
-      // Using mock data - no API call needed
-      this.filteredJobs = [...this.allJobs];
-      
-      // Simulate loading delay
-      setTimeout(async () => {
-        await loading.dismiss();
-        this.isLoading = false;
-      }, 1000);
-      
+      // Fetch combined jobs from both Freelancer.com API and hirer-posted jobs
+      this.combinedJobsService.getCombinedJobs('web development', 10, 0).subscribe({
+        next: async (data) => {
+          console.log('Combined data:', data);
+          
+          // Map JobItems to Job interface
+          const mapped: Job[] = data.jobs.map((i) => ({
+            id: i.id,
+            title: i.title,
+            description: i.description,
+            company: i.source === 'freelancer' ? 'Freelancer.com' : 'Local Hirer',
+            budget: i.budget ?? 0,
+            category: i.category,
+            skills: i.skills,
+            duration: '—',
+            postedDate: i.postedDate,
+            proposals: i.proposals,
+            status: 'open',
+            freelancerUrl: i.freelancerUrl,
+          }));
+
+          console.log('Mapped jobs:', mapped);
+          this.allJobs = mapped.length ? mapped : this.allJobs; // fallback to mock if empty
+          this.totalJobsLoaded = this.allJobs.length;
+          this.filteredJobs = [...this.allJobs];
+          this.freelancers = data.freelancers;
+          this.hasMoreJobs = data.jobs.length >= this.itemsPerPage;
+          
+          // Update stats
+          this.stats.totalJobs = data.totalJobs;
+          
+          await loading.dismiss();
+          this.isLoading = false;
+        },
+        error: async (err) => {
+          console.error('Failed to load jobs from API', err);
+          // Fallback to mock data on error
+          this.filteredJobs = [...this.allJobs];
+          await loading.dismiss();
+          this.isLoading = false;
+          this.presentToast('Using fallback jobs (API unavailable)', 'warning');
+        },
+      });
     } catch (error) {
       console.error('Error loading initial data:', error);
       this.presentToast('Error loading jobs. Please try again.', 'danger');
@@ -243,9 +289,6 @@ export class FreelancerPage implements OnInit {
     this.presentToast(`Proposal submitted for: ${job.title}`, 'success');
   }
 
-  async viewJobDetails(job: Job) {
-    this.presentToast(`Viewing details for: ${job.title}`, 'primary');
-  }
 
   async viewProposal(jobId: string) {
     this.presentToast('Viewing your proposal', 'primary');
@@ -276,8 +319,107 @@ export class FreelancerPage implements OnInit {
   }
 
   async loadMoreJobs() {
-    // No more jobs with mock data
-    this.presentToast('No more jobs available', 'medium');
+    if (this.isLoadingMore || !this.hasMoreJobs) {
+      return;
+    }
+
+    this.isLoadingMore = true;
+    this.currentPage++;
+
+    try {
+      // Calculate offset based on current page
+      const offset = (this.currentPage - 1) * this.itemsPerPage;
+      
+      // Fetch more jobs from API with pagination
+      this.jobsService.getFreelancerJobs('web development', this.itemsPerPage, offset).subscribe({
+        next: async (items: JobItem[]) => {
+          console.log('Loading more jobs - API Response:', items);
+          
+          if (items && items.length > 0) {
+            // Map new items to Job interface
+            const newJobs: Job[] = items.map((i) => ({
+              id: i.id,
+              title: i.title,
+              description: i.description,
+              company: 'Freelancer',
+              budget: i.budget ?? 0,
+              category: i.category,
+              skills: i.skills,
+              duration: '—',
+              postedDate: i.postedDate,
+              proposals: i.proposals,
+              status: 'open',
+              freelancerUrl: i.freelancerUrl,
+            }));
+
+            // Add new jobs to existing list
+            this.allJobs = [...this.allJobs, ...newJobs];
+            this.totalJobsLoaded += newJobs.length;
+            this.filteredJobs = [...this.allJobs];
+            
+            // Check if we should enable load more button
+            this.hasMoreJobs = newJobs.length >= this.itemsPerPage;
+            
+            this.presentToast(`Loaded ${newJobs.length} more jobs`, 'success');
+          } else {
+            this.hasMoreJobs = false;
+            this.presentToast('No more jobs available', 'medium');
+          }
+          
+          this.isLoadingMore = false;
+        },
+        error: async (err) => {
+          console.error('Failed to load more jobs from API', err);
+          this.hasMoreJobs = false;
+          this.isLoadingMore = false;
+          this.presentToast('Failed to load more jobs', 'danger');
+        }
+      });
+    } catch (error) {
+      console.error('Error loading more jobs:', error);
+      this.isLoadingMore = false;
+      this.presentToast('Error loading more jobs', 'danger');
+    }
+  }
+
+  async viewJobDetails(job: Job) {
+    console.log('Job object:', job);
+    console.log('Freelancer URL:', job.freelancerUrl);
+    
+    // Prevent any default behavior
+    event?.preventDefault();
+    event?.stopPropagation();
+    
+    if (job.freelancerUrl && job.freelancerUrl.trim() !== '') {
+      console.log('Opening Freelancer URL:', job.freelancerUrl);
+      // Open the Freelancer.com job link in a new tab
+      const newWindow = window.open(job.freelancerUrl, '_blank', 'noopener,noreferrer');
+      if (newWindow) {
+        this.presentToast('Opening job on Freelancer.com...', 'primary');
+      } else {
+        this.presentToast('Please allow popups to view job details', 'warning');
+      }
+    } else {
+      console.log('No freelancerUrl found, using fallback');
+      // Fallback: create a generic Freelancer.com search URL
+      const searchUrl = `https://www.freelancer.com/search/projects/?q=${encodeURIComponent(job.title)}`;
+      console.log('Opening search URL:', searchUrl);
+      const newWindow = window.open(searchUrl, '_blank', 'noopener,noreferrer');
+      if (newWindow) {
+        this.presentToast(`Searching for "${job.title}" on Freelancer.com...`, 'primary');
+      } else {
+        this.presentToast('Please allow popups to view job details', 'warning');
+      }
+    }
+  }
+
+  async viewFreelancer(freelancer: FreelancerUser) {
+    if (freelancer.freelancerUrl) {
+      window.open(freelancer.freelancerUrl, '_blank');
+      this.presentToast(`Opening ${freelancer.display_name}'s profile...`, 'primary');
+    } else {
+      this.presentToast(`Viewing ${freelancer.display_name}'s profile`, 'primary');
+    }
   }
 
   async viewProfile() {

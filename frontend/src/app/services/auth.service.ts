@@ -5,6 +5,7 @@ import { tap, switchMap } from 'rxjs/operators';
 import { Platform } from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
 import { Preferences } from '@capacitor/preferences';
+import { environment } from '../../environments/environment';
 
 export enum Role {
   FREELANCER = 'freelancer',
@@ -36,7 +37,7 @@ export interface AccessToken {
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly API_URL = 'http://localhost:3000/api/auth';
+  private readonly API_URL = `${environment.apiBaseUrl}/auth`;
   private storageInitialized = false;
   
   constructor(

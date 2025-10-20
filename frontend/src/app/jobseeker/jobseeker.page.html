@@ -1,13 +1,175 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>jobseeker</ion-title>
+    <ion-title>
+      <ion-icon name="briefcase-outline"></ion-icon>
+      Post a Job
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="resetForm()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">jobseeker</ion-title>
+      <ion-title size="large">Post a Job</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <div class="container">
+    <!-- Login Prompt -->
+    <ion-card *ngIf="!isLoggedIn()" class="login-prompt">
+      <ion-card-content>
+        <div class="ion-text-center">
+          <ion-icon name="lock-closed" size="large" color="warning"></ion-icon>
+          <h3>Login Required</h3>
+          <p>You need to be logged in to post a job. Please log in first.</p>
+          <ion-button color="primary" routerLink="/login">
+            <ion-icon name="log-in" slot="start"></ion-icon>
+            Go to Login
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="briefcase-outline"></ion-icon>
+          Job Details
+        </ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <form (ngSubmit)="submitJob()">
+          <!-- Job Title -->
+          <ion-item>
+            <ion-label position="stacked">Job Title *</ion-label>
+            <ion-input 
+              [(ngModel)]="jobPost.title" 
+              name="title"
+              placeholder="e.g., React Developer Needed"
+              required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Company Name -->
+          <ion-item>
+            <ion-label position="stacked">Company Name *</ion-label>
+            <ion-input 
+              [(ngModel)]="jobPost.company" 
+              name="company"
+              placeholder="e.g., TechStart Inc"
+              required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Job Description -->
+          <ion-item>
+            <ion-label position="stacked">Job Description *</ion-label>
+            <ion-textarea 
+              [(ngModel)]="jobPost.description" 
+              name="description"
+              placeholder="Describe the project requirements, deliverables, and any specific details..."
+              rows="6"
+              required>
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Budget -->
+          <ion-item>
+            <ion-label position="stacked">
+              <ion-icon name="cash-outline"></ion-icon>
+              Budget (USD) *
+            </ion-label>
+            <ion-input 
+              [(ngModel)]="jobPost.budget" 
+              name="budget"
+              type="number"
+              placeholder="0"
+              min="1"
+              required>
+            </ion-input>
+          </ion-item>
+
+          <!-- Category -->
+          <ion-item>
+            <ion-label position="stacked">Category *</ion-label>
+            <ion-select 
+              [(ngModel)]="jobPost.category" 
+              name="category"
+              placeholder="Select a category"
+              required>
+              <ion-select-option *ngFor="let cat of categories" [value]="cat">
+                {{ cat | titlecase }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Duration -->
+          <ion-item>
+            <ion-label position="stacked">
+              <ion-icon name="time-outline"></ion-icon>
+              Project Duration *
+            </ion-label>
+            <ion-select 
+              [(ngModel)]="jobPost.duration" 
+              name="duration"
+              placeholder="Select duration"
+              required>
+              <ion-select-option *ngFor="let dur of durations" [value]="dur">
+                {{ dur }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Skills -->
+          <ion-item>
+            <ion-label position="stacked">
+              <ion-icon name="people-outline"></ion-icon>
+              Required Skills *
+            </ion-label>
+            <ion-input 
+              #skillInput
+              placeholder="Add skills (e.g., 'devops, html, css' or press Enter after each skill)"
+              (keyup.enter)="addSkill(skillInput.value); skillInput.value = ''">
+            </ion-input>
+          </ion-item>
+
+          <!-- Skills Chips -->
+          <div class="skills-container" *ngIf="jobPost.skills.length > 0">
+            <p class="skills-count">Skills added: {{ jobPost.skills.length }}</p>
+            <ion-chip 
+              *ngFor="let skill of jobPost.skills" 
+              color="primary"
+              (click)="removeSkill(skill)">
+              {{ skill }}
+              <ion-icon name="close"></ion-icon>
+            </ion-chip>
+          </div>
+          
+          <!-- Skills count when empty -->
+          <div class="skills-container" *ngIf="jobPost.skills.length === 0">
+            <p class="skills-count ion-color-medium">No skills added yet</p>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="submit-container">
+            <ion-button 
+              expand="block" 
+              type="submit"
+              [disabled]="isSubmitting"
+              color="primary">
+              <ion-spinner *ngIf="isSubmitting" name="crescent"></ion-spinner>
+              <ion-icon *ngIf="!isSubmitting" name="add"></ion-icon>
+              {{ isSubmitting ? 'Posting...' : 'Post Job' }}
+            </ion-button>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
 </ion-content>
